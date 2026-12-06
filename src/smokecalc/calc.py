@@ -1,0 +1,34 @@
+"""Pure arithmetic helpers with explicit error handling."""
+
+from collections.abc import Iterable
+
+
+def add(a: float, b: float) -> float:
+    """Return the sum of two numbers."""
+    return a + b
+
+
+def mean(values: Iterable[float]) -> float:
+    """Return the arithmetic mean; an empty input is an error, not zero."""
+    items = list(values)
+    if not items:
+        raise ValueError("mean() requires at least one value")
+    return sum(items) / len(items)
+
+
+def clamp(value: float, low: float, high: float) -> float:
+    """Limit value to the closed range [low, high]."""
+    if low > high:
+        raise ValueError("low must not be greater than high")
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
+
+
+def percent(part: float, whole: float) -> float:
+    """Return part as a percentage of whole, rounded to two decimals."""
+    if whole == 0:
+        raise ZeroDivisionError("whole must not be zero")
+    return round(part / whole * 100, 2)
