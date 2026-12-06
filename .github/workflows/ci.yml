@@ -1,15 +1,130 @@
+# DevHQ smoke CI contract: the job names (build, tests, lint, coverage, security)
+# and the coverage artifact name are read by DevHQ. Do not rename them.
 name: ci
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHON_VERSION: "3.13"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
 jobs:
-  check:
+  build:
+    name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Check
-        run: test -f README.md && echo ok
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install build tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Install wheel and import it
+        run: |
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP" && python -c "import smokecalc; assert smokecalc.add(1, 2) == 3"
+
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install test tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run unit tests
+        run: python -m pytest
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install lint tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install test tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: Measure coverage
+        run: |
+          python -m pytest --cov --cov-report=term-missing --cov-report=json:coverage-report.json --cov-fail-under=90
+      - name: Write DevHQ coverage file
+        run: |
+          mkdir -p devhq-coverage
+          python - <<'PY'
+          import json
+          import math
+
+          with open("coverage-report.json", encoding="utf-8") as source:
+              value = json.load(source)["totals"]["percent_covered"]
+          if isinstance(value, bool) or not isinstance(value, (int, float)):
+              raise SystemExit("coverage.py did not report a numeric total")
+          if not math.isfinite(value) or not 0 <= value <= 100:
+              raise SystemExit("coverage.py total is out of range")
+          with open("devhq-coverage/coverage.json", "w", encoding="utf-8") as target:
+              json.dump({"coverage_pct": value}, target)
+          print(f"coverage_pct={value}")
+          PY
+          cat devhq-coverage/coverage.json
+      - name: Upload DevHQ coverage artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: devhq-coverage-attempt-${{ github.run_attempt }}
+          path: devhq-coverage/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install security tooling
+        run: python -m pip install -r requirements-dev.txt pip-audit==2.10.1
+      - name: bandit (static analysis of the package)
+        run: bandit -r src
+      - name: pip-audit (known vulnerabilities in pinned tooling)
+        run: pip-audit -r requirements-dev.txt --progress-spinner off

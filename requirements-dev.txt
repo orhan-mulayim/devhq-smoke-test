@@ -1,0 +1,7 @@
+# Pinned tool versions for CI and the DevHQ environment image.
+build==1.6.1
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+ruff==0.17.6
+bandit==1.9.4
