@@ -16,6 +16,18 @@ def mean(values: Iterable[float]) -> float:
     return sum(items) / len(items)
 
 
+def median(values: Iterable[float]) -> float:
+    """Return the middle value of the sorted input; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("median() requires at least one value")
+    items.sort()
+    middle = len(items) // 2
+    if len(items) % 2:
+        return items[middle]
+    return (items[middle - 1] + items[middle]) / 2
+
+
 def clamp(value: float, low: float, high: float) -> float:
     """Limit value to the closed range [low, high]."""
     if low > high:

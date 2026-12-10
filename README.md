@@ -4,6 +4,7 @@ DevHQ smoke test hedefi (atılabilir). / DevHQ smoke-test target (disposable).
 
 `smokecalc` küçük bir Python paketidir (`src/smokecalc`, testler `tests/`).
 `smokecalc` is a tiny Python package (`src/smokecalc`, tests in `tests/`).
+`median(values)` returns the middle value (or the mean of the two middle values) of any iterable of numbers; empty input raises `ValueError`.
 
 ## CI sözleşmesi / CI contract
 
