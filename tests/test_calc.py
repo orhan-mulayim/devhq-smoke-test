@@ -1,6 +1,7 @@
 import pytest
 
-from smokecalc import add, clamp, mean, percent
+import smokecalc
+from smokecalc import add, clamp, mean, median, percent
 
 
 def test_add_integers_and_floats():
@@ -16,6 +17,41 @@ def test_mean_of_values():
 def test_mean_rejects_empty_input():
     with pytest.raises(ValueError, match="at least one value"):
         mean([])
+
+
+def test_median_odd_count_returns_middle_value():
+    assert median([3, 1, 2]) == 2
+
+
+def test_median_even_count_averages_middle_pair():
+    assert median([4, 1, 3, 2]) == 2.5
+
+
+def test_median_accepts_unsorted_input():
+    assert median([9, -1, 4, 0, 7]) == 4
+    assert median([10, 2, 8, 6]) == 7
+
+
+def test_median_rejects_empty_input():
+    with pytest.raises(ValueError, match="median\\(\\) requires at least one value"):
+        median([])
+
+
+def test_median_consumes_iterable_once():
+    pulled = []
+
+    def values():
+        for value in [5, 1, 3]:
+            pulled.append(value)
+            yield value
+
+    assert median(values()) == 3
+    assert pulled == [5, 1, 3]
+
+
+def test_median_is_exported_from_package():
+    assert "median" in smokecalc.__all__
+    assert smokecalc.median is median
 
 
 @pytest.mark.parametrize(
