@@ -1,6 +1,7 @@
 import pytest
 
-from smokecalc import add, clamp, mean, percent
+import smokecalc
+from smokecalc import add, clamp, maximum, mean, percent
 
 
 def test_add_integers_and_floats():
@@ -39,3 +40,34 @@ def test_percent_rounds_to_two_decimals():
 def test_percent_rejects_zero_whole():
     with pytest.raises(ZeroDivisionError):
         percent(1, 0)
+
+
+def test_maximum_is_exported_from_package():
+    assert "maximum" in smokecalc.__all__
+    assert smokecalc.maximum is maximum
+
+
+def test_maximum_returns_largest_value():
+    assert maximum([3, 1, 2]) == 3
+    assert maximum([-4, -1, -3]) == -1
+    assert maximum(x for x in [2, 5]) == 5
+
+
+def test_maximum_of_single_element():
+    assert maximum([7]) == 7
+
+
+def test_maximum_does_not_require_sorted_input():
+    assert maximum([0.5, 2.25, -1.0, 2.0]) == 2.25
+
+
+@pytest.mark.parametrize("values", [[], iter(())], ids=["list", "iterator"])
+def test_maximum_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=r"maximum\(\) requires at least one value"):
+        maximum(values)
+
+
+def test_maximum_consumes_generator_once():
+    source = (value for value in [4, 9, 6])
+    assert maximum(source) == 9
+    assert list(source) == []
