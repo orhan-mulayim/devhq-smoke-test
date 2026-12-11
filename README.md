@@ -4,6 +4,7 @@ DevHQ smoke test hedefi (atılabilir). / DevHQ smoke-test target (disposable).
 
 `smokecalc` küçük bir Python paketidir (`src/smokecalc`, testler `tests/`).
 `smokecalc` is a tiny Python package (`src/smokecalc`, tests in `tests/`).
+`maximum()` iterable'daki en büyük değeri döndürür; boş girdi `ValueError` verir. / `maximum()` returns the largest value of an iterable; empty input raises `ValueError`.
 
 ## CI sözleşmesi / CI contract
 
