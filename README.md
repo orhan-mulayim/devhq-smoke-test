@@ -3,7 +3,7 @@
 DevHQ smoke test hedefi (atılabilir). / DevHQ smoke-test target (disposable).
 
 `smokecalc` küçük bir Python paketidir (`src/smokecalc`, testler `tests/`).
-`smokecalc` is a tiny Python package (`src/smokecalc`, tests in `tests/`).
+`smokecalc` is a tiny Python package (`src/smokecalc`, tests in `tests/`). It provides `add`, `clamp`, `maximum`, `mean` and `percent`.
 
 ## CI sözleşmesi / CI contract
 
