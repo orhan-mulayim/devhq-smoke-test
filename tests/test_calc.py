@@ -3,7 +3,7 @@ import re
 import pytest
 
 import smokecalc
-from smokecalc import add, clamp, maximum, mean, percent
+from smokecalc import add, clamp, maximum, mean, minimum, percent
 
 
 def test_add_integers_and_floats():
@@ -73,3 +73,34 @@ def test_maximum_rejects_empty_input(values):
 def test_maximum_is_exported_from_package():
     assert "maximum" in smokecalc.__all__
     assert smokecalc.maximum is maximum
+
+
+def test_minimum_returns_smallest_of_unsorted_list():
+    assert minimum([3, 1, 2]) == 1
+
+
+def test_minimum_of_single_value():
+    assert minimum([7]) == 7
+
+
+def test_minimum_of_all_negative_values():
+    assert minimum([-4, -1, -3]) == -4
+
+
+def test_minimum_accepts_generator():
+    assert minimum(x for x in [5, 2]) == 2
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_minimum_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("minimum() requires at least one value")):
+        minimum(values)
+
+
+def test_minimum_is_exported_from_package():
+    assert "minimum" in smokecalc.__all__
+    assert smokecalc.minimum is minimum
