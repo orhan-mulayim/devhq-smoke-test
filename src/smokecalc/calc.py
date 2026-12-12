@@ -43,6 +43,15 @@ def median(values: Iterable[float]) -> float:
     return (items[middle - 1] + items[middle]) / 2
 
 
+def variance(values: Iterable[float]) -> float:
+    """Return the population variance; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("variance() requires at least one value")
+    average = sum(items) / len(items)
+    return sum((item - average) ** 2 for item in items) / len(items)
+
+
 def clamp(value: float, low: float, high: float) -> float:
     """Limit value to the closed range [low, high]."""
     if low > high:
