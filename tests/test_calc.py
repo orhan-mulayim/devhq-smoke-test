@@ -3,7 +3,7 @@ import re
 import pytest
 
 import smokecalc
-from smokecalc import add, clamp, maximum, mean, median, minimum, percent
+from smokecalc import add, clamp, maximum, mean, median, minimum, percent, variance
 
 
 def test_add_integers_and_floats():
@@ -152,3 +152,50 @@ def test_median_rejects_empty_input(values):
 def test_median_is_exported_from_package():
     assert "median" in smokecalc.__all__
     assert smokecalc.median is median
+
+
+def test_variance_of_known_data_set():
+    assert variance([2, 4, 4, 4, 5, 5, 7, 9]) == 4.0
+
+
+def test_variance_of_single_value_is_zero():
+    result = variance([7])
+    assert isinstance(result, float)
+    assert result == 0.0
+
+
+def test_variance_generator_matches_list():
+    assert variance(x for x in [2, 4, 4, 4, 5, 5, 7, 9]) == variance([2, 4, 4, 4, 5, 5, 7, 9])
+
+
+def test_variance_returns_float_for_integer_input():
+    result = variance([1, 2, 3])
+    assert isinstance(result, float)
+    assert result == pytest.approx(2 / 3)
+
+
+def test_variance_does_not_modify_caller_list():
+    values = [5, 1, 4, 2, 3]
+    variance(values)
+    assert values == [5, 1, 4, 2, 3]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_variance_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("variance() requires at least one value")):
+        variance(values)
+
+
+def test_variance_empty_input_error_message_is_exact():
+    with pytest.raises(ValueError) as error:
+        variance([])
+    assert str(error.value) == "variance() requires at least one value"
+
+
+def test_variance_is_exported_from_package():
+    assert "variance" in smokecalc.__all__
+    assert smokecalc.variance is variance
