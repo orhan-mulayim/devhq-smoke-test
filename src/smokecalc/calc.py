@@ -24,6 +24,14 @@ def maximum(values: Iterable[float]) -> float:
     return max(items)
 
 
+def minimum(values: Iterable[float]) -> float:
+    """Return the smallest value; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("minimum() requires at least one value")
+    return min(items)
+
+
 def clamp(value: float, low: float, high: float) -> float:
     """Limit value to the closed range [low, high]."""
     if low > high:
