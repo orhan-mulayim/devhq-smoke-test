@@ -210,6 +210,11 @@ def test_stdev_of_single_value_is_zero():
     assert stdev([7]) == 0.0
 
 
+def test_stdev_is_square_root_of_variance():
+    values = [2, 4, 4, 4, 5, 5, 7, 9]
+    assert stdev(values) == math.sqrt(variance(values))
+
+
 def test_stdev_generator_matches_list():
     assert stdev(x for x in [2, 4, 4, 4, 5, 5, 7, 9]) == 2.0
     assert stdev(x for x in [1, 2, 3]) == stdev([1, 2, 3])
