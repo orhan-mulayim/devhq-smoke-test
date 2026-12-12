@@ -1,5 +1,6 @@
 """Pure arithmetic helpers with explicit error handling."""
 
+import math
 from collections.abc import Iterable
 
 
@@ -50,6 +51,14 @@ def variance(values: Iterable[float]) -> float:
         raise ValueError("variance() requires at least one value")
     average = sum(items) / len(items)
     return sum((item - average) ** 2 for item in items) / len(items)
+
+
+def stdev(values: Iterable[float]) -> float:
+    """Return the population standard deviation; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("stdev() requires at least one value")
+    return math.sqrt(variance(items))
 
 
 def clamp(value: float, low: float, high: float) -> float:
