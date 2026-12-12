@@ -3,7 +3,7 @@ import re
 import pytest
 
 import smokecalc
-from smokecalc import add, clamp, maximum, mean, minimum, percent
+from smokecalc import add, clamp, maximum, mean, median, minimum, percent
 
 
 def test_add_integers_and_floats():
@@ -104,3 +104,51 @@ def test_minimum_rejects_empty_input(values):
 def test_minimum_is_exported_from_package():
     assert "minimum" in smokecalc.__all__
     assert smokecalc.minimum is minimum
+
+
+def test_median_of_odd_count_returns_middle_value():
+    assert median([1, 2, 3]) == 2.0
+
+
+def test_median_of_even_count_returns_mean_of_middle_values():
+    assert median([1, 2, 3, 4]) == 2.5
+
+
+def test_median_does_not_depend_on_input_order():
+    assert median([5, 1, 4, 2, 3]) == 3.0
+    assert median([3, 2, 1]) == median([1, 2, 3])
+
+
+def test_median_accepts_generator():
+    assert median(x for x in [3, 1, 2]) == 2.0
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [([1, 3], 2.0), ([1, 2, 3], 2.0), ([4], 4.0)],
+)
+def test_median_always_returns_float(values, expected):
+    result = median(values)
+    assert isinstance(result, float)
+    assert result == expected
+
+
+def test_median_does_not_modify_caller_list():
+    values = [5, 1, 4, 2, 3]
+    median(values)
+    assert values == [5, 1, 4, 2, 3]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_median_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("median() requires at least one value")):
+        median(values)
+
+
+def test_median_is_exported_from_package():
+    assert "median" in smokecalc.__all__
+    assert smokecalc.median is median
