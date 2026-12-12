@@ -190,6 +190,12 @@ def test_variance_rejects_empty_input(values):
         variance(values)
 
 
+def test_variance_empty_input_error_message_is_exact():
+    with pytest.raises(ValueError) as error:
+        variance([])
+    assert str(error.value) == "variance() requires at least one value"
+
+
 def test_variance_is_exported_from_package():
     assert "variance" in smokecalc.__all__
     assert smokecalc.variance is variance
