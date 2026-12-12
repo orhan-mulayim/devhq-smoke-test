@@ -1,9 +1,10 @@
+import math
 import re
 
 import pytest
 
 import smokecalc
-from smokecalc import add, clamp, maximum, mean, median, minimum, percent, variance
+from smokecalc import add, clamp, maximum, mean, median, minimum, percent, stdev, variance
 
 
 def test_add_integers_and_floats():
@@ -199,3 +200,49 @@ def test_variance_empty_input_error_message_is_exact():
 def test_variance_is_exported_from_package():
     assert "variance" in smokecalc.__all__
     assert smokecalc.variance is variance
+
+
+def test_stdev_of_known_data_set():
+    assert stdev([2, 4, 4, 4, 5, 5, 7, 9]) == 2.0
+
+
+def test_stdev_of_single_value_is_zero():
+    assert stdev([7]) == 0.0
+
+
+def test_stdev_generator_matches_list():
+    assert stdev(x for x in [2, 4, 4, 4, 5, 5, 7, 9]) == 2.0
+    assert stdev(x for x in [1, 2, 3]) == stdev([1, 2, 3])
+
+
+def test_stdev_returns_float_for_integer_input():
+    result = stdev([1, 2, 3])
+    assert isinstance(result, float)
+    assert result == pytest.approx(math.sqrt(2 / 3))
+
+
+def test_stdev_does_not_modify_caller_list():
+    values = [5, 1, 4, 2, 3]
+    stdev(values)
+    assert values == [5, 1, 4, 2, 3]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_stdev_rejects_empty_input(values):
+    with pytest.raises(ValueError, match="at least one value"):
+        stdev(values)
+
+
+def test_stdev_empty_input_error_message_is_exact():
+    with pytest.raises(ValueError) as error:
+        stdev([])
+    assert str(error.value) == "stdev() requires at least one value"
+
+
+def test_stdev_is_exported_from_package():
+    assert "stdev" in smokecalc.__all__
+    assert smokecalc.stdev is stdev
