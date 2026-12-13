@@ -8,6 +8,7 @@ from smokecalc import (
     add,
     clamp,
     geometric_mean,
+    harmonic_mean,
     maximum,
     mean,
     median,
@@ -313,3 +314,52 @@ def test_geometric_mean_stays_finite_for_long_large_inputs():
 def test_geometric_mean_is_exported_from_package():
     assert "geometric_mean" in smokecalc.__all__
     assert smokecalc.geometric_mean is geometric_mean
+
+
+def test_harmonic_mean_of_integers():
+    result = harmonic_mean([1, 2, 4])
+    assert isinstance(result, float)
+    assert result == pytest.approx(3 / 1.75)
+
+
+def test_harmonic_mean_of_floats():
+    result = harmonic_mean([0.5, 1.5])
+    assert isinstance(result, float)
+    assert result == pytest.approx(0.75)
+
+
+def test_harmonic_mean_generator_matches_list():
+    assert harmonic_mean(x for x in [1, 2, 4]) == harmonic_mean([1, 2, 4])
+
+
+def test_harmonic_mean_of_single_value():
+    result = harmonic_mean([4])
+    assert isinstance(result, float)
+    assert result == 4.0
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_harmonic_mean_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("harmonic_mean() requires at least one value")):
+        harmonic_mean(values)
+
+
+@pytest.mark.parametrize("values", [[1, 0, 2], [1, -3]], ids=["zero", "negative"])
+def test_harmonic_mean_rejects_non_positive_values(values):
+    with pytest.raises(ValueError, match=re.escape("harmonic_mean() requires positive values")):
+        harmonic_mean(values)
+
+
+def test_harmonic_mean_does_not_modify_caller_list():
+    values = [1, 2, 4]
+    harmonic_mean(values)
+    assert values == [1, 2, 4]
+
+
+def test_harmonic_mean_is_exported_from_package():
+    assert "harmonic_mean" in smokecalc.__all__
+    assert smokecalc.harmonic_mean is harmonic_mean

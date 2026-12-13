@@ -73,6 +73,16 @@ def geometric_mean(values: Iterable[float]) -> float:
     return math.exp(math.fsum(math.log(item) for item in items) / len(items))
 
 
+def harmonic_mean(values: Iterable[float]) -> float:
+    """Return the harmonic mean of positive values."""
+    items = list(values)
+    if not items:
+        raise ValueError("harmonic_mean() requires at least one value")
+    if any(item <= 0 for item in items):
+        raise ValueError("harmonic_mean() requires positive values")
+    return len(items) / sum(1 / item for item in items)
+
+
 def clamp(value: float, low: float, high: float) -> float:
     """Limit value to the closed range [low, high]."""
     if low > high:
