@@ -4,7 +4,18 @@ import re
 import pytest
 
 import smokecalc
-from smokecalc import add, clamp, maximum, mean, median, minimum, percent, stdev, variance
+from smokecalc import (
+    add,
+    clamp,
+    geometric_mean,
+    maximum,
+    mean,
+    median,
+    minimum,
+    percent,
+    stdev,
+    variance,
+)
 
 
 def test_add_integers_and_floats():
@@ -251,3 +262,54 @@ def test_stdev_empty_input_error_message_is_exact():
 def test_stdev_is_exported_from_package():
     assert "stdev" in smokecalc.__all__
     assert smokecalc.stdev is stdev
+
+
+def test_geometric_mean_of_integers():
+    assert geometric_mean([1, 2, 4]) == pytest.approx(2.0)
+
+
+def test_geometric_mean_of_floats():
+    assert geometric_mean([2.0, 8.0]) == pytest.approx(4.0)
+
+
+def test_geometric_mean_accepts_generator_same_as_list():
+    assert geometric_mean(x for x in [1, 2, 4]) == geometric_mean([1, 2, 4])
+
+
+def test_geometric_mean_of_single_value_is_float():
+    result = geometric_mean([7])
+    assert isinstance(result, float)
+    assert result == 7.0
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_geometric_mean_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("geometric_mean() requires at least one value")):
+        geometric_mean(values)
+
+
+@pytest.mark.parametrize("values", [[1, 0, 2], [3, -1]], ids=["zero", "negative"])
+def test_geometric_mean_rejects_non_positive_values(values):
+    with pytest.raises(ValueError):
+        geometric_mean(values)
+
+
+def test_geometric_mean_does_not_modify_caller_list():
+    values = [1, 2, 4]
+    geometric_mean(values)
+    assert values == [1, 2, 4]
+
+
+def test_geometric_mean_stays_finite_for_long_large_inputs():
+    result = geometric_mean([1e300] * 10000)
+    assert math.isfinite(result)
+    assert result == pytest.approx(1e300)
+
+
+def test_geometric_mean_is_exported_from_package():
+    assert "geometric_mean" in smokecalc.__all__
+    assert smokecalc.geometric_mean is geometric_mean
