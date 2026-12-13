@@ -61,6 +61,18 @@ def stdev(values: Iterable[float]) -> float:
     return math.sqrt(variance(items))
 
 
+def geometric_mean(values: Iterable[float]) -> float:
+    """Return the geometric mean of positive values, computed in log space to avoid overflow."""
+    items = list(values)
+    if not items:
+        raise ValueError("geometric_mean() requires at least one value")
+    if any(item <= 0 for item in items):
+        raise ValueError("geometric_mean() requires positive values")
+    if len(items) == 1:
+        return float(items[0])
+    return math.exp(math.fsum(math.log(item) for item in items) / len(items))
+
+
 def clamp(value: float, low: float, high: float) -> float:
     """Limit value to the closed range [low, high]."""
     if low > high:
