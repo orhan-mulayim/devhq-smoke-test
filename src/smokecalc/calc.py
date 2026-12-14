@@ -1,6 +1,7 @@
 """Pure arithmetic helpers with explicit error handling."""
 
 import math
+from collections import Counter
 from collections.abc import Iterable
 
 
@@ -42,6 +43,16 @@ def median(values: Iterable[float]) -> float:
     if len(items) % 2:
         return float(items[middle])
     return (items[middle - 1] + items[middle]) / 2
+
+
+def mode(values: Iterable[float]) -> float:
+    """Return the most frequent value; ties go to the smallest; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("mode() requires at least one value")
+    counts = Counter(items)
+    highest = max(counts.values())
+    return min(item for item, count in counts.items() if count == highest)
 
 
 def variance(values: Iterable[float]) -> float:
