@@ -10,6 +10,7 @@ from smokecalc.calc import (
     median,
     minimum,
     percent,
+    percentile,
     stdev,
     variance,
 )
@@ -24,6 +25,7 @@ __all__ = [
     "median",
     "minimum",
     "percent",
+    "percentile",
     "stdev",
     "variance",
 ]
