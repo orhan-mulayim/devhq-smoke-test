@@ -14,6 +14,7 @@ from smokecalc import (
     median,
     minimum,
     percent,
+    percentile,
     stdev,
     variance,
 )
@@ -363,3 +364,81 @@ def test_harmonic_mean_does_not_modify_caller_list():
 def test_harmonic_mean_is_exported_from_package():
     assert "harmonic_mean" in smokecalc.__all__
     assert smokecalc.harmonic_mean is harmonic_mean
+
+
+def test_percentile_of_integers_interpolates_median():
+    assert percentile([1, 2, 3, 4], 50) == 2.5
+
+
+def test_percentile_of_floats():
+    assert percentile([1.5, 2.5, 3.5], 50) == 2.5
+
+
+def test_percentile_always_returns_float():
+    for values, p in [([1, 2, 3, 4], 50), ([1, 2, 3, 4], 0), ([1, 2, 3, 4], 100), ([7], 50)]:
+        result = percentile(values, p)
+        assert isinstance(result, float)
+
+
+def test_percentile_zero_is_minimum_and_hundred_is_maximum():
+    assert percentile([1, 2, 3, 4], 0) == 1
+    assert percentile([1, 2, 3, 4], 100) == 4
+
+
+def test_percentile_fifty_equals_median_for_odd_and_even_counts():
+    assert percentile([1, 2, 3, 4, 5], 50) == 3.0
+    assert percentile([1, 2, 3, 4], 50) == median([1, 2, 3, 4])
+
+
+def test_percentile_of_unsorted_input_matches_sorted_input():
+    assert percentile([5, 1, 4, 2, 3], 50) == 3.0
+    assert percentile([5, 1, 4, 2, 3], 25) == percentile([1, 2, 3, 4, 5], 25)
+
+
+def test_percentile_accepts_tuple_and_generator():
+    assert percentile((4, 1, 3, 2), 50) == 2.5
+    assert percentile((x for x in [4, 1, 3, 2]), 50) == 2.5
+
+
+def test_percentile_interpolates_between_closest_ranks():
+    assert percentile([1, 2, 3, 4], 25) == 1.75
+    assert percentile([10, 20], 30) == 13.0
+
+
+@pytest.mark.parametrize("p", [0, 50, 100])
+def test_percentile_of_single_value_is_that_value(p):
+    result = percentile([7], p)
+    assert isinstance(result, float)
+    assert result == 7.0
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_percentile_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("percentile() requires at least one value")):
+        percentile(values, 50)
+
+
+@pytest.mark.parametrize("p", [-1, -0.1, 100.1, 101])
+def test_percentile_rejects_p_outside_range(p):
+    with pytest.raises(ValueError):
+        percentile([1, 2, 3], p)
+
+
+def test_percentile_accepts_boundary_values_of_p():
+    assert percentile([1, 2, 3], 0) == 1.0
+    assert percentile([1, 2, 3], 100) == 3.0
+
+
+def test_percentile_does_not_modify_caller_list():
+    values = [5, 1, 4, 2, 3]
+    percentile(values, 50)
+    assert values == [5, 1, 4, 2, 3]
+
+
+def test_percentile_is_exported_from_package():
+    assert "percentile" in smokecalc.__all__
+    assert smokecalc.percentile is percentile
