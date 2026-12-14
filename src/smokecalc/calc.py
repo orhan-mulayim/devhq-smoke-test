@@ -99,3 +99,16 @@ def percent(part: float, whole: float) -> float:
     if whole == 0:
         raise ZeroDivisionError("whole must not be zero")
     return round(part / whole * 100, 2)
+
+
+def percentile(values: Iterable[float], p: float) -> float:
+    """Return the p-th percentile (0 to 100) by linear interpolation between closest ranks."""
+    if not 0 <= p <= 100:
+        raise ValueError("percentile() requires 0 <= p <= 100")
+    items = sorted(values)
+    if not items:
+        raise ValueError("percentile() requires at least one value")
+    rank = p / 100 * (len(items) - 1)
+    lower = math.floor(rank)
+    upper = min(lower + 1, len(items) - 1)
+    return float(items[lower] + (items[upper] - items[lower]) * (rank - lower))
