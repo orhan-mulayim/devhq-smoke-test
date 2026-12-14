@@ -3,6 +3,7 @@
 from smokecalc.calc import (
     add,
     clamp,
+    cumulative_sum,
     geometric_mean,
     harmonic_mean,
     maximum,
@@ -18,6 +19,7 @@ from smokecalc.calc import (
 __all__ = [
     "add",
     "clamp",
+    "cumulative_sum",
     "geometric_mean",
     "harmonic_mean",
     "maximum",
