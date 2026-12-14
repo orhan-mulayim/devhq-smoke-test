@@ -112,6 +112,19 @@ def percent(part: float, whole: float) -> float:
     return round(part / whole * 100, 2)
 
 
+def normalize(values: Iterable[float]) -> list[float]:
+    """Rescale values to [0, 1] as a new list; all-equal values give 0.0; empty is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("normalize() requires at least one value")
+    low = minimum(items)
+    high = maximum(items)
+    if low == high:
+        return [0.0] * len(items)
+    span = high - low
+    return [(item - low) / span for item in items]
+
+
 def cumulative_sum(values: Iterable[float]) -> list[float]:
     """Return the running totals of values as a new list; an empty input gives an empty list."""
     totals = []
