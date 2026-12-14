@@ -7,6 +7,7 @@ import smokecalc
 from smokecalc import (
     add,
     clamp,
+    cumulative_sum,
     geometric_mean,
     harmonic_mean,
     maximum,
@@ -414,3 +415,69 @@ def test_mode_does_not_modify_caller_list():
 def test_mode_is_exported_from_package():
     assert "mode" in smokecalc.__all__
     assert smokecalc.mode is mode
+
+
+def test_cumulative_sum_of_integers():
+    assert cumulative_sum([1, 2, 3]) == [1, 3, 6]
+
+
+def test_cumulative_sum_preserves_integer_type():
+    result = cumulative_sum([1, 2])
+    assert result == [1, 3]
+    assert all(type(item) is int for item in result)
+
+
+def test_cumulative_sum_of_floats():
+    assert cumulative_sum([0.5, 0.25]) == pytest.approx([0.5, 0.75])
+
+
+def test_cumulative_sum_returns_floats_for_float_input():
+    result = cumulative_sum([0.5, 0.25])
+    assert all(isinstance(item, float) for item in result)
+
+
+def test_cumulative_sum_accepts_generator():
+    assert cumulative_sum(x for x in [1, 2, 3]) == cumulative_sum([1, 2, 3]) == [1, 3, 6]
+
+
+def test_cumulative_sum_of_single_element():
+    assert cumulative_sum([7]) == [7]
+
+
+def test_cumulative_sum_of_negative_numbers():
+    assert cumulative_sum([-1, 2, -3]) == [-1, 1, -2]
+
+
+def test_cumulative_sum_of_empty_list_is_empty_list():
+    assert cumulative_sum([]) == []
+
+
+def test_cumulative_sum_of_empty_generator_is_empty_list():
+    assert cumulative_sum(x for x in []) == []
+
+
+def test_cumulative_sum_does_not_modify_caller_list():
+    values = [1, 2, 3]
+    cumulative_sum(values)
+    assert values == [1, 2, 3]
+
+
+def test_cumulative_sum_returns_new_list_each_call():
+    values = [1, 2, 3]
+    first = cumulative_sum(values)
+    second = cumulative_sum(values)
+    assert first is not second
+    first.append(99)
+    assert second == [1, 3, 6]
+    assert cumulative_sum(values) == [1, 3, 6]
+
+
+def test_cumulative_sum_rejects_non_numeric_items():
+    with pytest.raises(TypeError):
+        cumulative_sum([1, "two", 3])
+
+
+def test_cumulative_sum_is_exported_from_package():
+    assert "cumulative_sum" in smokecalc.__all__
+    assert smokecalc.cumulative_sum is cumulative_sum
+

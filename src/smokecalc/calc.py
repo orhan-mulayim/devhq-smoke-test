@@ -110,3 +110,13 @@ def percent(part: float, whole: float) -> float:
     if whole == 0:
         raise ZeroDivisionError("whole must not be zero")
     return round(part / whole * 100, 2)
+
+
+def cumulative_sum(values: Iterable[float]) -> list[float]:
+    """Return the running totals of values as a new list; an empty input gives an empty list."""
+    totals = []
+    running = 0
+    for item in values:
+        running += item
+        totals.append(running)
+    return totals
