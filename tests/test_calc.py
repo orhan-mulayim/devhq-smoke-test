@@ -13,6 +13,7 @@ from smokecalc import (
     mean,
     median,
     minimum,
+    mode,
     percent,
     stdev,
     variance,
@@ -363,3 +364,53 @@ def test_harmonic_mean_does_not_modify_caller_list():
 def test_harmonic_mean_is_exported_from_package():
     assert "harmonic_mean" in smokecalc.__all__
     assert smokecalc.harmonic_mean is harmonic_mean
+
+
+def test_mode_of_integers():
+    result = mode([1, 2, 2, 3])
+    assert result == 2
+    assert isinstance(result, int)
+
+
+def test_mode_of_floats_returns_float():
+    result = mode([1.5, 2.5, 2.5])
+    assert result == 2.5
+    assert isinstance(result, float)
+
+
+def test_mode_accepts_generator_same_as_list():
+    assert mode(x for x in [1, 2, 2, 3]) == mode([1, 2, 2, 3])
+
+
+def test_mode_of_single_element_returns_that_element():
+    assert mode([7]) == 7
+    assert mode([7.5]) == 7.5
+
+
+def test_mode_tie_returns_smallest_tied_value():
+    assert mode([3, 1, 3, 1, 2]) == 1
+
+
+def test_mode_treats_equal_values_of_different_types_as_same():
+    assert mode([1, 1.0, 2]) == 1
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_mode_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("mode() requires at least one value")):
+        mode(values)
+
+
+def test_mode_does_not_modify_caller_list():
+    values = [3, 1, 3, 1, 2]
+    mode(values)
+    assert values == [3, 1, 3, 1, 2]
+
+
+def test_mode_is_exported_from_package():
+    assert "mode" in smokecalc.__all__
+    assert smokecalc.mode is mode
