@@ -15,6 +15,7 @@ from smokecalc import (
     median,
     minimum,
     mode,
+    normalize,
     percent,
     stdev,
     variance,
@@ -480,4 +481,57 @@ def test_cumulative_sum_rejects_non_numeric_items():
 def test_cumulative_sum_is_exported_from_package():
     assert "cumulative_sum" in smokecalc.__all__
     assert smokecalc.cumulative_sum is cumulative_sum
+
+
+def test_normalize_integers_map_min_to_zero_and_max_to_one():
+    assert normalize([1, 2, 3]) == [0.0, 0.5, 1.0]
+
+
+def test_normalize_floats_follow_min_max_formula():
+    assert normalize([1.0, 2.0, 4.0]) == pytest.approx([0.0, 1 / 3, 1.0])
+    assert normalize([0.5, 1.5, 2.5]) == [0.0, 0.5, 1.0]
+
+
+def test_normalize_returns_list_of_floats_for_integer_input():
+    result = normalize([10, 20, 30])
+    assert isinstance(result, list)
+    assert all(isinstance(item, float) for item in result)
+
+
+def test_normalize_generator_matches_list():
+    assert normalize(x for x in [1, 2, 3]) == normalize([1, 2, 3])
+
+
+def test_normalize_single_element_returns_zero():
+    assert normalize([42]) == [0.0]
+
+
+def test_normalize_all_equal_values_return_zeros_of_same_length():
+    assert normalize([5, 5, 5]) == [0.0, 0.0, 0.0]
+
+
+def test_normalize_negative_numbers():
+    assert normalize([-3, -1, 1]) == [0.0, 0.5, 1.0]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_normalize_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("normalize() requires at least one value")):
+        normalize(values)
+
+
+def test_normalize_does_not_modify_caller_list():
+    values = [5, 1, 4, 2, 3]
+    result = normalize(values)
+    assert values == [5, 1, 4, 2, 3]
+    assert result is not values
+
+
+def test_normalize_is_exported_from_package():
+    assert "normalize" in smokecalc.__all__
+    assert smokecalc.normalize is normalize
 
