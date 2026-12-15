@@ -9,6 +9,7 @@ from smokecalc import (
     add,
     calc,
     clamp,
+    cumulative_product,
     cumulative_sum,
     differences,
     geometric_mean,
@@ -486,6 +487,67 @@ def test_cumulative_sum_rejects_non_numeric_items():
 def test_cumulative_sum_is_exported_from_package():
     assert "cumulative_sum" in smokecalc.__all__
     assert smokecalc.cumulative_sum is cumulative_sum
+
+
+def test_cumulative_product_of_positive_integers():
+    assert cumulative_product([1, 2, 3, 4]) == [1, 2, 6, 24]
+
+
+def test_cumulative_product_with_zero_stays_zero_afterwards():
+    assert cumulative_product([2, 0, 5]) == [2, 0, 0]
+
+
+def test_cumulative_product_of_floats():
+    assert cumulative_product([0.5, 2.0, 3.0]) == pytest.approx([0.5, 1.0, 3.0])
+
+
+def test_cumulative_product_of_negative_numbers():
+    assert cumulative_product([-2, 3, -4]) == [-2, -6, 24]
+
+
+def test_cumulative_product_accepts_generator():
+    assert cumulative_product(x for x in [2, 3]) == [2, 6]
+
+
+def test_cumulative_product_of_single_element():
+    assert cumulative_product([5]) == [5]
+
+
+def test_cumulative_product_of_empty_list_is_empty_list():
+    assert cumulative_product([]) == []
+
+
+def test_cumulative_product_of_empty_generator_is_empty_list():
+    assert cumulative_product(x for x in []) == []
+
+
+def test_cumulative_product_does_not_modify_caller_list():
+    values = [1, 2, 3]
+    cumulative_product(values)
+    assert values == [1, 2, 3]
+
+
+def test_cumulative_product_returns_new_list_object():
+    values = [1, 2, 3]
+    result = cumulative_product(values)
+    assert result is not values
+    assert result == [1, 2, 6]
+
+
+def test_cumulative_product_preserves_integer_type():
+    result = cumulative_product([2, 3])
+    assert result == [2, 6]
+    assert all(type(item) is int for item in result)
+
+
+def test_cumulative_product_is_exported_from_package():
+    assert "cumulative_product" in smokecalc.__all__
+    assert smokecalc.cumulative_product is cumulative_product
+
+
+def test_cumulative_product_is_listed_before_cumulative_sum_in_all():
+    names = smokecalc.__all__
+    assert names.index("cumulative_product") < names.index("cumulative_sum")
 
 
 def test_normalize_integers_map_min_to_zero_and_max_to_one():
