@@ -17,6 +17,7 @@ from smokecalc import (
     median,
     minimum,
     mode,
+    moving_average,
     normalize,
     percent,
     running_max,
@@ -611,4 +612,83 @@ def test_running_max_rejects_non_numeric_items():
 def test_running_max_is_exported_from_package():
     assert "running_max" in smokecalc.__all__
     assert smokecalc.running_max is calc.running_max
+
+
+def test_moving_average_window_one_returns_each_value_as_float():
+    assert moving_average([1, 2, 3], 1) == [1.0, 2.0, 3.0]
+
+
+def test_moving_average_window_two_takes_mean_of_each_pair():
+    assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]
+
+
+def test_moving_average_window_three_takes_mean_of_each_triple():
+    assert moving_average([1, 2, 3, 4, 5], 3) == [2.0, 3.0, 4.0]
+
+
+@pytest.mark.parametrize(("values", "window"), [([1, 5, 2, 8, 3], 2), ([1, 5, 2, 8, 3], 3)])
+def test_moving_average_result_length_and_elements_match_windows(values, window):
+    result = moving_average(values, window)
+    assert len(result) == len(values) - window + 1
+    for index, element in enumerate(result):
+        assert element == sum(values[index : index + window]) / window
+
+
+def test_moving_average_window_equal_to_length_returns_single_mean():
+    assert moving_average([2, 4, 6], 3) == [4.0]
+
+
+def test_moving_average_window_larger_than_length_returns_empty_list():
+    assert moving_average([1, 2], 3) == []
+
+
+@pytest.mark.parametrize("window", [1, 2])
+def test_moving_average_returns_floats_for_integer_input(window):
+    result = moving_average([1, 2, 3], window)
+    assert all(isinstance(element, float) for element in result)
+
+
+def test_moving_average_of_floats():
+    assert moving_average([0.5, 1.5, 2.5], 2) == [1.0, 2.0]
+
+
+def test_moving_average_of_negative_numbers():
+    assert moving_average([-3, -1, 1, 3], 2) == [-2.0, 0.0, 2.0]
+
+
+def test_moving_average_generator_matches_list():
+    assert moving_average((x for x in [1, 2, 3, 4]), 2) == moving_average([1, 2, 3, 4], 2)
+
+
+@pytest.mark.parametrize("window", [0, -1])
+def test_moving_average_rejects_window_below_one(window):
+    with pytest.raises(ValueError, match=re.escape("moving_average() requires window >= 1")):
+        moving_average([1, 2, 3], window)
+
+
+def test_moving_average_rejects_window_below_one_even_for_empty_input():
+    with pytest.raises(ValueError, match=re.escape("moving_average() requires window >= 1")):
+        moving_average([], 0)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_moving_average_of_empty_input_is_empty_list(values):
+    assert moving_average(values, 2) == []
+
+
+def test_moving_average_does_not_modify_caller_list_and_returns_new_list():
+    values = [1, 2, 3]
+    result = moving_average(values, 2)
+    assert values == [1, 2, 3]
+    assert result is not values
+
+
+def test_moving_average_is_exported_from_package():
+    assert "moving_average" in smokecalc.__all__
+    assert smokecalc.moving_average is calc.moving_average
+
 
