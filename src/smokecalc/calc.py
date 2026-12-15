@@ -146,6 +146,12 @@ def moving_average(values: Iterable[float], window: int) -> list[float]:
     ]
 
 
+def differences(values: Iterable[float]) -> list[float]:
+    """Return successive differences as a new list; fewer than two values give an empty list."""
+    items = list(values)
+    return [items[index + 1] - items[index] for index in range(len(items) - 1)]
+
+
 def running_max(values: Iterable[float]) -> list[float]:
     """Return the prefix maxima of values as a new list; an empty input gives an empty list."""
     maxima: list[float] = []
