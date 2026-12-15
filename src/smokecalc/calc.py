@@ -170,3 +170,11 @@ def running_max(values: Iterable[float]) -> list[float]:
             item = max(maxima[-1], item)
         maxima.append(item)
     return maxima
+
+
+def spread(values: Iterable[float]) -> float:
+    """Return the largest value minus the smallest; an empty input is an error."""
+    items = list(values)
+    if not items:
+        raise ValueError("spread() requires at least one value")
+    return max(items) - min(items)
