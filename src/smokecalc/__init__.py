@@ -17,6 +17,7 @@ from smokecalc.calc import (
     normalize,
     percent,
     running_max,
+    spread,
     stdev,
     variance,
 )
@@ -38,6 +39,7 @@ __all__ = [
     "normalize",
     "percent",
     "running_max",
+    "spread",
     "stdev",
     "variance",
 ]
