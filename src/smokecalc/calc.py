@@ -135,6 +135,17 @@ def cumulative_sum(values: Iterable[float]) -> list[float]:
     return totals
 
 
+def moving_average(values: Iterable[float], window: int) -> list[float]:
+    """Return the mean of each run of window consecutive values; window below 1 is an error."""
+    if window < 1:
+        raise ValueError("moving_average() requires window >= 1")
+    items = list(values)
+    return [
+        sum(items[start : start + window]) / window
+        for start in range(len(items) - window + 1)
+    ]
+
+
 def running_max(values: Iterable[float]) -> list[float]:
     """Return the prefix maxima of values as a new list; an empty input gives an empty list."""
     maxima: list[float] = []
