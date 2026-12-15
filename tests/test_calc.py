@@ -550,6 +550,10 @@ def test_cumulative_product_is_listed_before_cumulative_sum_in_all():
     assert names.index("cumulative_product") < names.index("cumulative_sum")
 
 
+def test_package_all_is_alphabetical():
+    assert smokecalc.__all__ == sorted(smokecalc.__all__)
+
+
 def test_normalize_integers_map_min_to_zero_and_max_to_one():
     assert normalize([1, 2, 3]) == [0.0, 0.5, 1.0]
 
