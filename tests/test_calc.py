@@ -23,6 +23,7 @@ from smokecalc import (
     normalize,
     percent,
     running_max,
+    spread,
     stdev,
     variance,
 )
@@ -417,6 +418,63 @@ def test_mode_does_not_modify_caller_list():
     values = [3, 1, 3, 1, 2]
     mode(values)
     assert values == [3, 1, 3, 1, 2]
+
+
+def test_spread_of_positive_integers_returns_int():
+    result = spread([3, 1, 2])
+    assert result == 2
+    assert isinstance(result, int)
+
+
+def test_spread_of_floats():
+    assert spread([1.5, 4.0, 2.25]) == 2.5
+
+
+def test_spread_of_all_negative_values():
+    assert spread([-4, -1, -3]) == 3
+
+
+def test_spread_of_mixed_sign_values():
+    assert spread([-5, 0, 7]) == 12
+
+
+def test_spread_of_mixed_int_and_float_follows_native_subtraction():
+    assert spread([1, 2.5]) == 1.5
+
+
+def test_spread_accepts_generator():
+    assert spread(x for x in [5, 2, 9]) == 7
+
+
+def test_spread_of_single_value_is_zero():
+    assert spread([7]) == 0
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_spread_rejects_empty_input(values):
+    with pytest.raises(ValueError, match=re.escape("spread() requires at least one value")):
+        spread(values)
+
+
+def test_spread_empty_input_error_message_is_exact():
+    with pytest.raises(ValueError) as error:
+        spread([])
+    assert str(error.value) == "spread() requires at least one value"
+
+
+def test_spread_does_not_modify_caller_list():
+    values = [3, 1, 2]
+    spread(values)
+    assert values == [3, 1, 2]
+
+
+def test_spread_is_exported_from_package():
+    assert "spread" in smokecalc.__all__
+    assert smokecalc.spread is calc.spread
 
 
 def test_mode_is_exported_from_package():
