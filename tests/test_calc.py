@@ -693,8 +693,6 @@ def test_moving_average_is_exported_from_package():
     assert smokecalc.moving_average is calc.moving_average
 
 
-
-
 def test_differences_of_increasing_sequence():
     assert differences([1, 3, 6, 10]) == [2, 3, 4]
 
