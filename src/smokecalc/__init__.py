@@ -3,6 +3,7 @@
 from smokecalc.calc import (
     add,
     clamp,
+    cumulative_product,
     cumulative_sum,
     differences,
     geometric_mean,
@@ -23,6 +24,7 @@ from smokecalc.calc import (
 __all__ = [
     "add",
     "clamp",
+    "cumulative_product",
     "cumulative_sum",
     "differences",
     "geometric_mean",
