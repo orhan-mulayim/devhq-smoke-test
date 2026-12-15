@@ -10,6 +10,7 @@ from smokecalc import (
     calc,
     clamp,
     cumulative_sum,
+    differences,
     geometric_mean,
     harmonic_mean,
     maximum,
@@ -692,3 +693,59 @@ def test_moving_average_is_exported_from_package():
     assert smokecalc.moving_average is calc.moving_average
 
 
+def test_differences_of_increasing_sequence():
+    assert differences([1, 3, 6, 10]) == [2, 3, 4]
+
+
+def test_differences_of_decreasing_sequence():
+    assert differences([10, 7, 3, 0]) == [-3, -4, -3]
+
+
+def test_differences_of_constant_sequence_are_zero():
+    assert differences([5, 5, 5, 5]) == [0, 0, 0]
+
+
+def test_differences_of_floats():
+    result = differences([1.5, 2.0, 4.25])
+    assert result == pytest.approx([0.5, 2.25])
+    assert all(isinstance(item, float) for item in result)
+
+
+def test_differences_of_negative_numbers():
+    assert differences([-2, -5, 1]) == [-3, 6]
+
+
+def test_differences_accepts_generator():
+    assert differences(x for x in [1, 4, 9]) == [3, 5]
+    assert differences(x for x in [1, 4, 9]) == differences([1, 4, 9])
+
+
+def test_differences_of_single_value_is_empty():
+    assert differences([7]) == []
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_differences_of_empty_input_is_empty_list(values):
+    assert differences(values) == []
+
+
+def test_differences_does_not_modify_caller_list_and_returns_new_list():
+    values = [1, 3, 6, 10]
+    result = differences(values)
+    assert values == [1, 3, 6, 10]
+    assert result is not values
+
+
+def test_differences_keeps_integer_type():
+    result = differences([1, 2, 4])
+    assert result == [1, 2]
+    assert all(type(item) is int for item in result)
+
+
+def test_differences_is_exported_from_package():
+    assert "differences" in smokecalc.__all__
+    assert smokecalc.differences is calc.differences
