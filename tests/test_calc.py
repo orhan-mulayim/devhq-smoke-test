@@ -1,3 +1,4 @@
+import inspect
 import math
 import re
 
@@ -6,6 +7,7 @@ import pytest
 import smokecalc
 from smokecalc import (
     add,
+    calc,
     clamp,
     cumulative_sum,
     geometric_mean,
@@ -17,6 +19,7 @@ from smokecalc import (
     mode,
     normalize,
     percent,
+    running_max,
     stdev,
     variance,
 )
@@ -534,4 +537,78 @@ def test_normalize_does_not_modify_caller_list():
 def test_normalize_is_exported_from_package():
     assert "normalize" in smokecalc.__all__
     assert smokecalc.normalize is normalize
+
+
+def test_running_max_of_mixed_sequence_from_spec():
+    assert running_max([1, 3, 2, 5, 4]) == [1, 3, 3, 5, 5]
+
+
+def test_running_max_takes_single_iterable_argument():
+    parameters = list(inspect.signature(calc.running_max).parameters.values())
+    assert len(parameters) == 1
+    assert parameters[0].default is inspect.Parameter.empty
+
+
+def test_running_max_of_increasing_sequence_returns_values_unchanged():
+    assert running_max([1, 2, 3]) == [1, 2, 3]
+
+
+def test_running_max_of_decreasing_sequence_repeats_first_value():
+    assert running_max([3, 2, 1]) == [3, 3, 3]
+
+
+def test_running_max_of_mixed_rises_and_falls():
+    assert running_max([2, 1, 4, 3, 5]) == [2, 2, 4, 4, 5]
+
+
+def test_running_max_of_floats():
+    assert running_max([0.5, 0.25, 1.5]) == [0.5, 0.5, 1.5]
+
+
+def test_running_max_of_negative_numbers():
+    assert running_max([-4, -1, -3]) == [-4, -1, -1]
+
+
+def test_running_max_generator_matches_list():
+    assert running_max(x for x in [1, 3, 2, 5, 4]) == running_max([1, 3, 2, 5, 4])
+
+
+def test_running_max_of_single_element():
+    assert running_max([7]) == [7]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_running_max_of_empty_input_is_empty_list(values):
+    assert running_max(values) == []
+
+
+def test_running_max_does_not_modify_caller_list_and_returns_new_list():
+    values = [3, 1, 2]
+    result = running_max(values)
+    assert values == [3, 1, 2]
+    assert result is not values
+    assert running_max(values) is not result
+
+
+def test_running_max_preserves_integer_type():
+    result = running_max([1, 3, 2])
+    assert all(type(item) is int for item in result)
+
+
+def test_running_max_returns_tied_value():
+    assert running_max([2, 2, 1]) == [2, 2, 2]
+
+
+def test_running_max_rejects_non_numeric_items():
+    with pytest.raises(TypeError):
+        running_max([1, "two"])
+
+
+def test_running_max_is_exported_from_package():
+    assert "running_max" in smokecalc.__all__
+    assert smokecalc.running_max is calc.running_max
 
