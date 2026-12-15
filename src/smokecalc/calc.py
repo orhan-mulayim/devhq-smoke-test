@@ -135,6 +135,16 @@ def cumulative_sum(values: Iterable[float]) -> list[float]:
     return totals
 
 
+def cumulative_product(values: Iterable[float]) -> list[float]:
+    """Return the running products of values as a new list; an empty input gives an empty list."""
+    products = []
+    running = 1
+    for item in values:
+        running *= item
+        products.append(running)
+    return products
+
+
 def moving_average(values: Iterable[float], window: int) -> list[float]:
     """Return the mean of each run of window consecutive values; window below 1 is an error."""
     if window < 1:
