@@ -13,6 +13,7 @@ from smokecalc.calc import (
     mode,
     normalize,
     percent,
+    running_max,
     stdev,
     variance,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "mode",
     "normalize",
     "percent",
+    "running_max",
     "stdev",
     "variance",
 ]

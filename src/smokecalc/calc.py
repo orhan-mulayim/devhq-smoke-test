@@ -133,3 +133,13 @@ def cumulative_sum(values: Iterable[float]) -> list[float]:
         running += item
         totals.append(running)
     return totals
+
+
+def running_max(values: Iterable[float]) -> list[float]:
+    """Return the prefix maxima of values as a new list; an empty input gives an empty list."""
+    maxima: list[float] = []
+    for item in values:
+        if maxima:
+            item = max(maxima[-1], item)
+        maxima.append(item)
+    return maxima
