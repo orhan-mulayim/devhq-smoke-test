@@ -24,7 +24,7 @@ DevHQ smoke test hedefi (atılabilir). / DevHQ smoke-test target (disposable).
 
 ## count_positive()
 
-`count_positive(values)` sayar kaç değerin 0'dan büyük olduğunu döndürür; 0 ve negatif değerler sayılmaz, boş girdi 0 döner.
+`count_positive(values)`, 0'dan büyük kaç değer olduğunu döndürür; 0 ve negatif değerler sayılmaz, boş girdi 0 döner.
 `count_positive(values)` returns how many values are greater than zero; zero and negative values are not counted, and empty input returns 0.
 
 ```python
