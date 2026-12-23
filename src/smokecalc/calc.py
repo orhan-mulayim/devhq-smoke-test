@@ -105,6 +105,11 @@ def clamp(value: float, low: float, high: float) -> float:
     return value
 
 
+def count_positive(values: Iterable[float]) -> int:
+    """Return how many values are greater than zero; zero and negative values are not counted."""
+    return sum(1 for item in values if item > 0)
+
+
 def percent(part: float, whole: float) -> float:
     """Return part as a percentage of whole, rounded to two decimals."""
     if whole == 0:
