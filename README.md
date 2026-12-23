@@ -10,19 +10,10 @@ UAT SMK-99 line
 UAT SMK-99 line
 UAT SMK-99 line
 UAT SMK-99 line
-<<<<<<< 44e34ef4b6ab414a02d160a420a03308a3774332
-UAT SMK-99 line
-=======
 UAT SMK-99 line
 UAT SMK-99 line
-<<<<<<< 647300ddb292a802142624058a43d7f990994d0e
-=======
-<<<<<<< 772e841dbb25c1cda3db4dd4592a58c798bc219f
 UAT SMK-99 line
-=======
->>>>>>> 21298fde31be2caa29f38e78e7ec8fa01e00dc53
->>>>>>> b4bc194bf7c4a3e9bb821e07859d7c72fdb2d154
->>>>>>> 9d9ab0692bf1272fe7b7f1f9c73d4f81fe4b6c94
+UAT SMK-99 line
 # devhq-smoke-test
 
 DevHQ smoke test hedefi (atılabilir). / DevHQ smoke-test target (disposable).
