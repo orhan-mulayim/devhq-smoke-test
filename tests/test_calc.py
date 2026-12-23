@@ -9,6 +9,7 @@ from smokecalc import (
     add,
     calc,
     clamp,
+    count_positive,
     cumulative_product,
     cumulative_sum,
     differences,
@@ -873,3 +874,92 @@ def test_differences_keeps_integer_type():
 def test_differences_is_exported_from_package():
     assert "differences" in smokecalc.__all__
     assert smokecalc.differences is calc.differences
+
+
+def test_count_positive_counts_values_greater_than_zero():
+    assert count_positive([1, 2, 3]) == 3
+
+
+def test_count_positive_does_not_count_zero():
+    assert count_positive([0, 0]) == 0
+    assert count_positive([0, 5, 0]) == 1
+
+
+def test_count_positive_does_not_count_negative_values():
+    assert count_positive([-1, -2, 3]) == 1
+
+
+def test_count_positive_counts_decimals():
+    assert count_positive([0.5, 1.5, -0.1, 0.0]) == 2
+
+
+def test_count_positive_single_positive_element():
+    assert count_positive([5]) == 1
+
+
+def test_count_positive_single_negative_element():
+    assert count_positive([-5]) == 0
+
+
+def test_count_positive_accepts_generator_in_one_pass():
+    assert count_positive(x for x in [1, -1, 2]) == 2
+
+
+def test_count_positive_accepts_tuple():
+    assert count_positive((4, -4, 0, 9)) == 2
+
+
+@pytest.mark.parametrize(
+    "values",
+    [[], (x for x in [])],
+    ids=["empty_list", "empty_generator"],
+)
+def test_count_positive_of_empty_input_is_zero(values):
+    assert count_positive(values) == 0
+
+
+def test_count_positive_returns_int_type():
+    result = count_positive([1, 2])
+    assert result == 2
+    assert type(result) is int
+
+
+def test_count_positive_does_not_modify_caller_list():
+    values = [3, -1, 0, 2]
+    count_positive(values)
+    assert values == [3, -1, 0, 2]
+
+
+def test_count_positive_propagates_native_comparison_error_for_non_numeric():
+    with pytest.raises(TypeError, match=r"'>' not supported"):
+        count_positive([1, "a"])
+
+
+def test_count_positive_is_exported_from_package():
+    assert "count_positive" in smokecalc.__all__
+    assert smokecalc.count_positive is calc.count_positive
+
+
+def test_existing_all_names_are_kept_after_count_positive_added():
+    existing_names = {
+        "add",
+        "clamp",
+        "cumulative_product",
+        "cumulative_sum",
+        "differences",
+        "geometric_mean",
+        "harmonic_mean",
+        "maximum",
+        "mean",
+        "median",
+        "minimum",
+        "mode",
+        "moving_average",
+        "normalize",
+        "percent",
+        "running_max",
+        "spread",
+        "stdev",
+        "variance",
+    }
+    assert existing_names <= set(smokecalc.__all__)
