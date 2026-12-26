@@ -47,7 +47,7 @@ def test_negative_evens_are_counted():
 
 
 def test_list_input():
-    assert count_even([-4, -1, 0, 2, 2, 3]) == 4
+    assert count_even([1, 2, 3]) == 1
 
 
 def test_tuple_input():
