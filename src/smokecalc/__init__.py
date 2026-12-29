@@ -3,6 +3,7 @@
 from smokecalc.calc import (
     add,
     clamp,
+    count_positive,
     cumulative_product,
     cumulative_sum,
     differences,
@@ -25,6 +26,7 @@ from smokecalc.calc import (
 __all__ = [
     "add",
     "clamp",
+    "count_positive",
     "cumulative_product",
     "cumulative_sum",
     "differences",
