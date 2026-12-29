@@ -77,3 +77,4 @@ python -m build                                    # build
 ```
 
 DevHQ ortam imajı / DevHQ environment image: `devhq/environment.Dockerfile`.
+conflicting line UATFZ18-5
