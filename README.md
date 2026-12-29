@@ -1,9 +1,7 @@
-<<<<<<< 3431ae15ca62a937832780f7f03e3f570554daf2
 UAT SMK-99 line da7f9115e758
 UAT SMK-99 line da7f9115e758
-=======
+UAT SMK-99 line da7f9115e758
 conflicting line UATFZ18-7
->>>>>>> c44ac9db4c33066c52af0b0e4dfa5e42c70a2f0f
 UAT SMK-99 line
 UAT SMK-99 line
 UAT SMK-99 line
